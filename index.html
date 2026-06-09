@@ -22,83 +22,55 @@
 </head>
 <body>
   <main class="app">
-    <section class="card main-panel" aria-labelledby="gameTitle">
-      <header class="hero">
-        <div class="hero-copy">
-          <div class="eyebrow">🎶 Musi · Coreografía de memoria</div>
+    <section class="game-shell card" aria-labelledby="gameTitle">
+      <header class="game-topbar">
+        <div class="brand-block">
+          <img src="logo.png" alt="Logo de Musicala" class="game-logo" width="96" height="96" />
 
-          <div class="hero-brand" aria-label="Marca del juego">
-            <img
-              src="logo.png"
-              alt="Logo de Musicala"
-              class="game-logo"
-              width="160"
-              height="160"
-            />
-          </div>
-
-          <h1 id="gameTitle">Ritmo y Secuencia</h1>
-
-          <p>
-            Observa la silueta, memoriza el orden de los movimientos y repítelos para
-            construir una mini coreografía. Más nivel, más pasos. Porque claramente la
-            memoria sola no era suficiente, también había que ponerle ritmo al asunto.
-          </p>
-
-          <div class="hero-badges">
-            <span class="badge">🧍‍♂️ Silueta animada</span>
-            <span class="badge">🧠 Memoria secuencial</span>
-            <span class="badge">🎵 Ritmo ajustable</span>
-            <span class="badge">✨ Feedback visual</span>
+          <div>
+            <div class="eyebrow">🎶 Musi · Coreografía de memoria</div>
+            <h1 id="gameTitle">Ritmo y Secuencia</h1>
+            <p>
+              Observa la silueta, memoriza el orden y repite la mini coreografía sin andar
+              bajando y subiendo por la página como ascensor dañado.
+            </p>
           </div>
         </div>
 
-        <div class="mascot-bubble" aria-hidden="true">
-          <span>🎼</span>
+        <div class="top-stats" aria-label="Resumen rápido del juego">
+          <article class="stat-card stat-phase">
+            <span>Fase</span>
+            <strong id="phaseValue">Reposo</strong>
+          </article>
+
+          <article class="stat-card">
+            <span>Nivel</span>
+            <strong id="levelValue">1</strong>
+          </article>
+
+          <article class="stat-card">
+            <span>Pasos</span>
+            <strong><span id="lengthValue">3</span></strong>
+          </article>
+
+          <article class="stat-card">
+            <span>Puntaje</span>
+            <strong id="scoreValue">0</strong>
+          </article>
+
+          <article class="stat-card">
+            <span>Racha</span>
+            <strong id="streakValue">0</strong>
+          </article>
         </div>
       </header>
 
-      <section class="hud" aria-label="Panel de estado">
-        <article class="hud-card">
-          <span class="label">Nivel</span>
-          <div class="value">
-            <span id="levelValue">1</span>
-          </div>
-          <div class="sub">La coreografía empieza suave.</div>
-        </article>
-
-        <article class="hud-card">
-          <span class="label">Longitud</span>
-          <div class="value">
-            <span id="lengthValue">3</span>
-            <small>pasos</small>
-          </div>
-          <div class="sub">Cada ronda suma un movimiento.</div>
-        </article>
-
-        <article class="hud-card">
-          <span class="label">Racha</span>
-          <div class="value">
-            <span id="streakValue">0</span>
-          </div>
-          <div class="sub">Aciertos seguidos en esta sesión.</div>
-        </article>
-
-        <article class="hud-card">
-          <span class="label">Puntaje</span>
-          <div class="value">
-            <span id="scoreValue">0</span>
-          </div>
-          <div class="sub">Memoria con recompensa, qué innovador.</div>
-        </article>
-      </section>
-
-      <div class="stage-shell">
+      <section class="play-board" aria-label="Tablero principal del juego">
         <section class="stage-card">
-          <div class="stage-topbar">
-            <div class="section-title">
-              <h2>Escenario de referencia</h2>
-              <p>Mira la secuencia, siente el ritmo y prepárate para repetirla.</p>
+          <div class="panel-heading stage-heading">
+            <div>
+              <h2>Escenario</h2>
+              <p>Mira la demo y luego repite la secuencia.</p>
             </div>
 
             <div class="phase-pill" id="phasePill">⏳ Esperando inicio</div>
@@ -121,217 +93,183 @@
           </div>
         </section>
 
-        <section class="sequence-card">
-          <div class="section-title">
-            <h3>Memoria de la ronda</h3>
-            <p>
-              Durante la demostración verás la secuencia. Cuando sea tu turno,
-              concéntrate y recuérdala.
-            </p>
-          </div>
+        <aside class="control-dock" aria-label="Controles principales del juego">
+          <section class="sequence-card compact-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Memoria de la ronda</h2>
+                <p>Todo lo importante está aquí, milagro de la civilización.</p>
+              </div>
 
-          <div
-            class="sequence-track"
-            id="sequenceTrack"
-            aria-live="polite"
-            aria-label="Progreso de memoria de la secuencia"
-          ></div>
-
-          <div>
-            <div class="section-title" style="margin-bottom: 8px;">
-              <h3 style="font-size: 0.96rem;">Progreso de memoria</h3>
+              <div class="step-pill">
+                Paso <strong id="stepValue">0 / 0</strong>
+              </div>
             </div>
+
+            <div
+              class="sequence-track"
+              id="sequenceTrack"
+              aria-live="polite"
+              aria-label="Progreso de memoria de la secuencia"
+            ></div>
 
             <div class="memory-bar" aria-hidden="true">
               <div class="memory-fill" id="memoryFill"></div>
             </div>
-          </div>
 
-          <div class="footer-note" id="roundObjective">
-            Empieza observando. Cuando termine la demostración, usa los botones o las teclas
-            <strong>1, 2, 3 y 4</strong> para repetir el orden.
-          </div>
-        </section>
-      </div>
-
-      <section class="controls-card">
-        <div class="section-title">
-          <h2>Ritmo y configuración</h2>
-          <p>Ajusta la velocidad para que se sienta más juguetón o más retador.</p>
-        </div>
-
-        <div class="controls-grid">
-          <div class="slider-group">
-            <label for="bpm">Tempo de la secuencia</label>
-
-            <div class="slider-row">
-              <input
-                id="bpm"
-                type="range"
-                min="70"
-                max="140"
-                step="1"
-                value="90"
-              />
+            <div class="round-objective" id="roundObjective">
+              Empieza observando. Cuando termine la demostración, usa los botones o las teclas
+              <strong>1, 2, 3 y 4</strong> para repetir el orden.
             </div>
-          </div>
+          </section>
 
-          <div class="bpm-pill">
-            <span id="bpmLabel">90</span> BPM
-          </div>
-        </div>
+          <section class="actions-card compact-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Controles</h2>
+                <p>Sin excursión vertical. Todo a la mano.</p>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="startRoundBtn" class="btn-primary">▶️ Iniciar</button>
+              <button id="replayBtn" class="btn-secondary" disabled>🔁 Demo</button>
+              <button id="clearInputBtn" class="btn-ghost" disabled>🧹 Limpiar</button>
+              <button id="resetBtn" class="btn-ghost">↺ Reiniciar</button>
+            </div>
+
+            <div class="settings-row">
+              <label class="slider-group" for="bpm">
+                <span>Tempo</span>
+                <input id="bpm" type="range" min="70" max="140" step="1" value="90" />
+              </label>
+
+              <div class="bpm-pill">
+                <span id="bpmLabel">90</span> BPM
+              </div>
+
+              <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">
+                🔊 Sonido
+              </button>
+            </div>
+          </section>
+
+          <section class="moves-card compact-panel">
+            <div class="panel-heading sr-friendly-heading">
+              <div>
+                <h2>Movimientos</h2>
+                <p>Botones grandes, porque leer miniaturas tampoco era danza.</p>
+              </div>
+            </div>
+
+            <div class="move-grid" id="moveGrid">
+              <button class="move-btn pose-up" data-move="handsUp" aria-label="Manos arriba">
+                <span class="emoji">🙌</span>
+                <span class="move-copy">
+                  <strong>Manos arriba</strong>
+                  <small>Eleva ambos brazos</small>
+                </span>
+                <span class="key">1</span>
+              </button>
+
+              <button class="move-btn pose-down" data-move="handsDown" aria-label="Brazos abajo">
+                <span class="emoji">🫶</span>
+                <span class="move-copy">
+                  <strong>Brazos abajo</strong>
+                  <small>Baja el centro</small>
+                </span>
+                <span class="key">2</span>
+              </button>
+
+              <button class="move-btn pose-left" data-move="leanLeft" aria-label="Lado en swing">
+                <span class="emoji">💃</span>
+                <span class="move-copy">
+                  <strong>Lado en swing</strong>
+                  <small>Inclina y abre</small>
+                </span>
+                <span class="key">3</span>
+              </button>
+
+              <button class="move-btn pose-center" data-move="centerHit" aria-label="Centro brillante">
+                <span class="emoji">✨</span>
+                <span class="move-copy">
+                  <strong>Centro brillante</strong>
+                  <small>Marca el beat</small>
+                </span>
+                <span class="key">4</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="feedback-card" aria-live="polite">
+            <div class="feedback-box info" id="statusBox">
+              <strong>Estado de la ronda</strong>
+              <p id="statusText">
+                Haz clic en “Iniciar” para ver la secuencia inicial de tres movimientos.
+              </p>
+            </div>
+
+            <div class="attempt-box" id="inputBox">
+              <strong>Tu intento</strong>
+              <p id="inputText">Aún no has ingresado movimientos.</p>
+            </div>
+          </section>
+        </aside>
       </section>
 
-      <section class="actions-card">
-        <div class="section-title">
-          <h2>Acciones de juego</h2>
-          <p>Primero mira. Luego repite. Sin cámara, sin enredos, sin dramas técnicos.</p>
-        </div>
+      <section class="mini-dashboard" aria-label="Estadísticas de la sesión">
+        <article>
+          <span>Aciertos totales</span>
+          <strong id="successValue">0</strong>
+        </article>
 
-        <div class="btn-row">
-          <button id="startRoundBtn" class="btn-primary">▶️ Iniciar ronda</button>
-          <button id="replayBtn" class="btn-secondary" disabled>🔁 Repetir demo</button>
-          <button id="clearInputBtn" class="btn-ghost" disabled>🧹 Limpiar intento</button>
-          <button id="resetBtn" class="btn-ghost">↺ Reiniciar juego</button>
-        </div>
+        <article>
+          <span>Errores totales</span>
+          <strong id="failValue">0</strong>
+        </article>
 
-        <div class="move-grid" id="moveGrid">
-          <button class="move-btn pose-up" data-move="handsUp" aria-label="Manos arriba">
-            <div class="top">
-              <span class="emoji">🙌</span>
-              <span class="key">Tecla 1</span>
-            </div>
-            <div class="name">Manos arriba</div>
-            <div class="desc">Eleva ambos brazos y marca apertura.</div>
-          </button>
+        <article>
+          <span>Atajo de teclado</span>
+          <strong>1 · 2 · 3 · 4</strong>
+        </article>
 
-          <button class="move-btn pose-down" data-move="handsDown" aria-label="Brazos abajo">
-            <div class="top">
-              <span class="emoji">🫶</span>
-              <span class="key">Tecla 2</span>
-            </div>
-            <div class="name">Brazos abajo</div>
-            <div class="desc">Recoge energía y baja el centro.</div>
-          </button>
-
-          <button class="move-btn pose-left" data-move="leanLeft" aria-label="Inclinación lateral">
-            <div class="top">
-              <span class="emoji">💃</span>
-              <span class="key">Tecla 3</span>
-            </div>
-            <div class="name">Lado en swing</div>
-            <div class="desc">Inclina el cuerpo y abre una mano al costado.</div>
-          </button>
-
-          <button class="move-btn pose-center" data-move="centerHit" aria-label="Centro marcado">
-            <div class="top">
-              <span class="emoji">✨</span>
-              <span class="key">Tecla 4</span>
-            </div>
-            <div class="name">Centro brillante</div>
-            <div class="desc">Junta las manos al frente y marca el beat.</div>
-          </button>
-        </div>
+        <article>
+          <span>Sonidos</span>
+          <strong>Cada movimiento tiene uno</strong>
+        </article>
       </section>
 
-      <section class="feedback" aria-live="polite">
-        <div class="feedback-box info" id="statusBox">
-          <strong>Estado de la ronda</strong>
-          <p id="statusText">
-            Haz clic en “Iniciar ronda” para ver la secuencia inicial de tres movimientos.
+      <section class="info-strip" aria-label="Información secundaria del juego">
+        <details>
+          <summary>Cómo funciona</summary>
+          <ol>
+            <li>Observa la silueta. Cada pose se muestra una por una con ritmo.</li>
+            <li>Cuando termine la demo, repite el mismo orden con botones o teclado.</li>
+            <li>Si aciertas toda la secuencia, subes de nivel y se agrega un nuevo paso.</li>
+            <li>Si fallas, puedes repetir la demo y volver a intentarlo sin mandar todo al abismo.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>Leyenda de movimientos</summary>
+          <div class="legend-chips">
+            <span>🙌 Manos arriba</span>
+            <span>🫶 Brazos abajo</span>
+            <span>💃 Lado en swing</span>
+            <span>✨ Centro brillante</span>
+          </div>
+        </details>
+
+        <details>
+          <summary>Notas de diseño</summary>
+          <p>
+            Esta versión deja el juego jugable en una sola zona: escenario, secuencia,
+            botones, estado y sonido. Luego puede crecer a ritmos regionales, más poses,
+            retos por nivel y feedback musical más elaborado.
           </p>
-        </div>
-
-        <div class="feedback-box" id="inputBox">
-          <strong>Tu intento</strong>
-          <p id="inputText">Aún no has ingresado movimientos.</p>
-        </div>
+        </details>
       </section>
     </section>
-
-    <aside class="card sidebar">
-      <div class="sidebar-grid">
-        <section class="info-card">
-          <div class="section-title">
-            <h3>Resumen rápido</h3>
-            <p>Lo necesario para no perderse en la coreografía.</p>
-          </div>
-
-          <div class="stats-list">
-            <div class="stat-row">
-              <span class="name">Fase actual</span>
-              <span class="value" id="phaseValue">Reposo</span>
-            </div>
-
-            <div class="stat-row">
-              <span class="name">Paso actual</span>
-              <span class="value" id="stepValue">0 / 0</span>
-            </div>
-
-            <div class="stat-row">
-              <span class="name">Aciertos totales</span>
-              <span class="value" id="successValue">0</span>
-            </div>
-
-            <div class="stat-row">
-              <span class="name">Errores totales</span>
-              <span class="value" id="failValue">0</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="info-card">
-          <div class="section-title">
-            <h3>Leyenda de movimientos</h3>
-            <p>Estos son los bloques de la coreografía.</p>
-          </div>
-
-          <div class="sequence-preview">
-            <span class="chip">🙌 Manos arriba</span>
-            <span class="chip">🫶 Brazos abajo</span>
-            <span class="chip">💃 Lado en swing</span>
-            <span class="chip">✨ Centro brillante</span>
-          </div>
-        </section>
-
-        <section class="tips-card">
-          <div class="section-title">
-            <h3>Cómo funciona</h3>
-            <p>Corto, claro y sin tortura humana.</p>
-          </div>
-
-          <div class="tips-list">
-            <div class="tip-item">
-              <strong>1.</strong> Observa la silueta. Cada pose se muestra una por una con ritmo.
-            </div>
-
-            <div class="tip-item">
-              <strong>2.</strong> Cuando termine la demo, repite el mismo orden con botones o teclado.
-            </div>
-
-            <div class="tip-item">
-              <strong>3.</strong> Si aciertas toda la secuencia, subes de nivel y se agrega un nuevo paso.
-            </div>
-
-            <div class="tip-item">
-              <strong>4.</strong> Si fallas, puedes volver a intentar la misma ronda sin botarlo todo al abismo.
-            </div>
-          </div>
-        </section>
-
-        <section class="tips-card">
-          <div class="section-title">
-            <h3>Notas de diseño</h3>
-            <p>Para seguirlo escalando luego.</p>
-          </div>
-
-          <div class="footer-note">
-            Este prototipo está pensado para crecer hacia estilos regionales, más poses,
-            palabras clave por nivel y feedback musical. Ya tiene una base más seria para eso.
-          </div>
-        </section>
-      </div>
-    </aside>
   </main>
 
   <script src="main.js"></script>

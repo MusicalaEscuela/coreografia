@@ -105,6 +105,41 @@ const KEY_TO_MOVE = {
   "4": "centerHit"
 };
 
+const MOVEMENT_SOUNDS = {
+  handsUp: {
+    name: "campana ascendente",
+    tones: [
+      { freq: 620, endFreq: 760, duration: 0.08, gain: 0.048, type: "sine", start: 0 },
+      { freq: 920, duration: 0.09, gain: 0.034, type: "triangle", start: 0.055 }
+    ]
+  },
+
+  handsDown: {
+    name: "bajo suave",
+    tones: [
+      { freq: 330, endFreq: 245, duration: 0.12, gain: 0.05, type: "triangle", start: 0 },
+      { freq: 165, duration: 0.09, gain: 0.032, type: "sine", start: 0.04 }
+    ]
+  },
+
+  leanLeft: {
+    name: "swing lateral",
+    tones: [
+      { freq: 440, endFreq: 570, duration: 0.11, gain: 0.043, type: "sawtooth", start: 0 },
+      { freq: 570, endFreq: 500, duration: 0.08, gain: 0.032, type: "triangle", start: 0.075 }
+    ]
+  },
+
+  centerHit: {
+    name: "brillo central",
+    tones: [
+      { freq: 880, duration: 0.07, gain: 0.044, type: "sine", start: 0 },
+      { freq: 1320, duration: 0.1, gain: 0.026, type: "triangle", start: 0.035 },
+      { freq: 1760, duration: 0.07, gain: 0.018, type: "sine", start: 0.075 }
+    ]
+  }
+};
+
 const CONFIG = {
   initialLevel: 1,
   initialSequenceLength: 3,
@@ -129,7 +164,8 @@ const state = {
   fail: 0,
   lastResult: null,
   phase: "idle",
-  inputLocked: true
+  inputLocked: true,
+  audioEnabled: true
 };
 
 const ui = {
@@ -157,6 +193,7 @@ const ui = {
   replayBtn: document.getElementById("replayBtn"),
   clearInputBtn: document.getElementById("clearInputBtn"),
   resetBtn: document.getElementById("resetBtn"),
+  soundToggle: document.getElementById("soundToggle"),
   moveButtons: [...document.querySelectorAll(".move-btn")]
 };
 
@@ -180,12 +217,14 @@ function ensureAudio() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
+
   return audioCtx;
 }
 
 async function resumeAudioIfNeeded() {
   try {
     const ctxAudio = ensureAudio();
+
     if (ctxAudio.state === "suspended") {
       await ctxAudio.resume();
     }
@@ -194,25 +233,68 @@ async function resumeAudioIfNeeded() {
   }
 }
 
-function playClick(freq = 880, duration = 0.06, gainValue = 0.045) {
+function playTone({ freq, endFreq = null, duration = 0.08, gain = 0.04, type = "sine", start = 0 }) {
+  if (!state.audioEnabled) return;
+
   try {
     const ctxAudio = ensureAudio();
     const oscillator = ctxAudio.createOscillator();
     const gainNode = ctxAudio.createGain();
+    const now = ctxAudio.currentTime + start;
+    const attack = Math.min(0.012, duration * 0.25);
+    const releaseStart = now + Math.max(attack, duration * 0.58);
+    const end = now + duration;
 
-    oscillator.type = "triangle";
-    oscillator.frequency.value = freq;
-    gainNode.gain.value = gainValue;
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(freq, now);
+
+    if (endFreq) {
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), end);
+    }
+
+    gainNode.gain.setValueAtTime(0.0001, now);
+    gainNode.gain.linearRampToValueAtTime(gain, now + attack);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, end);
 
     oscillator.connect(gainNode);
     gainNode.connect(ctxAudio.destination);
 
-    const now = ctxAudio.currentTime;
     oscillator.start(now);
-    oscillator.stop(now + duration);
+    oscillator.stop(end + 0.02);
   } catch (error) {
-    /* si falla el audio, no vamos a montar un funeral */
+    /* Si el audio falla, el juego sigue. El drama técnico no fue invitado. */
   }
+}
+
+function playMovementSound(moveId) {
+  const sound = MOVEMENT_SOUNDS[moveId];
+  if (!sound) return;
+
+  sound.tones.forEach((tone) => playTone(tone));
+}
+
+function playStartSound() {
+  playTone({ freq: 520, duration: 0.055, gain: 0.03, type: "triangle", start: 0 });
+  playTone({ freq: 720, duration: 0.07, gain: 0.032, type: "sine", start: 0.06 });
+}
+
+function playSuccessSound() {
+  playTone({ freq: 640, duration: 0.08, gain: 0.04, type: "triangle", start: 0 });
+  playTone({ freq: 840, duration: 0.08, gain: 0.038, type: "triangle", start: 0.075 });
+  playTone({ freq: 1120, duration: 0.12, gain: 0.035, type: "sine", start: 0.15 });
+}
+
+function playErrorSound() {
+  playTone({ freq: 260, endFreq: 170, duration: 0.18, gain: 0.045, type: "sawtooth", start: 0 });
+  playTone({ freq: 130, duration: 0.16, gain: 0.03, type: "triangle", start: 0.04 });
+}
+
+function updateSoundToggle() {
+  if (!ui.soundToggle) return;
+
+  ui.soundToggle.classList.toggle("is-muted", !state.audioEnabled);
+  ui.soundToggle.textContent = state.audioEnabled ? "🔊 Sonido" : "🔇 Silencio";
+  ui.soundToggle.setAttribute("aria-pressed", String(state.audioEnabled));
 }
 
 /* =========================
@@ -597,26 +679,28 @@ function createSequenceStep({ number, icon, name, active = false, done = false, 
 function renderSequenceTrack(activeIndex = -1) {
   ui.sequenceTrack.innerHTML = "";
 
+  const hasSequence = state.sequence.length > 0;
+  const totalSteps = hasSequence ? state.sequence.length : state.sequenceLength;
   const isDemo = state.phase === "demo";
   const isInput = state.phase === "input";
+  const canRevealSequence = isDemo || state.phase === "success" || state.phase === "fail";
 
-  state.sequence.forEach((moveId, index) => {
-    const move = MOVE_LIBRARY[moveId];
+  for (let index = 0; index < totalSteps; index += 1) {
+    const moveId = hasSequence ? state.sequence[index] : null;
+    const move = moveId ? MOVE_LIBRARY[moveId] : null;
 
-    if (isDemo) {
-      const isActive = index === activeIndex;
-
+    if (isDemo && move) {
       ui.sequenceTrack.appendChild(
         createSequenceStep({
           number: index + 1,
           icon: move.emoji,
           name: move.short,
-          active: isActive,
-          done: false,
+          active: index === activeIndex,
+          done: index < activeIndex,
           hidden: false
         })
       );
-      return;
+      continue;
     }
 
     if (isInput) {
@@ -628,32 +712,30 @@ function renderSequenceTrack(activeIndex = -1) {
         createSequenceStep({
           number: index + 1,
           icon: hasPlayerMove ? playerMove.emoji : "•",
-          name: hasPlayerMove ? playerMove.short : "Oculto",
-          active: false,
+          name: hasPlayerMove ? playerMove.short : "Pendiente",
+          active: index === state.playerInput.length,
           done: hasPlayerMove,
           hidden: !hasPlayerMove
         })
       );
-      return;
+      continue;
     }
-
-    const showGeneric = state.phase === "idle" || state.phase === "success" || state.phase === "fail";
 
     ui.sequenceTrack.appendChild(
       createSequenceStep({
         number: index + 1,
-        icon: showGeneric ? "•" : move.emoji,
-        name: showGeneric ? "Memoria" : move.short,
+        icon: canRevealSequence && move ? move.emoji : "•",
+        name: canRevealSequence && move ? move.short : "Memoria",
         active: false,
-        done: false,
-        hidden: showGeneric
+        done: state.phase === "success",
+        hidden: !(canRevealSequence && move)
       })
     );
-  });
+  }
 
-  const progress = state.playerInput.length / Math.max(1, state.sequence.length);
+  const progress = state.playerInput.length / Math.max(1, totalSteps);
   ui.memoryFill.style.width = `${clamp(progress * 100, 0, 100)}%`;
-  ui.stepValue.textContent = `${Math.min(state.sequence.length, state.playerInput.length)} / ${state.sequence.length}`;
+  ui.stepValue.textContent = `${Math.min(totalSteps, state.playerInput.length)} / ${totalSteps}`;
 }
 
 function updateHUD() {
@@ -735,7 +817,7 @@ function playDemo() {
         renderSequenceTrack(index);
 
         animateToPose(MOVE_LIBRARY[moveId].joints, Math.min(260, holdMs * 0.55));
-        playClick(760 + index * 40, 0.06, 0.05);
+        playMovementSound(moveId);
         updateHeaderHints();
       }, startAt)
     );
@@ -779,6 +861,7 @@ function completeRoundSuccess() {
   state.score += state.sequence.length * 10 + state.level * 5;
   state.lastResult = "success";
   state.inputLocked = true;
+  playSuccessSound();
 
   setPhase("success", "Completado");
   updateStatusBox(
@@ -809,6 +892,7 @@ function completeRoundFail(expectedMoveId, currentIndex) {
   state.streak = 0;
   state.lastResult = "fail";
   state.inputLocked = true;
+  playErrorSound();
 
   setPhase("fail", "Error");
   updateStatusBox(
@@ -833,9 +917,12 @@ function registerPlayerMove(moveId) {
 
   state.playerInput.push(moveId);
   animateToPose(MOVE_LIBRARY[moveId].joints, 180);
-  playClick(660, 0.05, 0.04);
+  playMovementSound(moveId);
 
+  const currentIndex = state.playerInput.length - 1;
+  const expectedMoveId = state.sequence[currentIndex];
   const activeButton = ui.moveButtons.find((button) => button.dataset.move === moveId);
+
   if (activeButton) {
     activeButton.classList.add("active");
     setTimeout(() => activeButton.classList.remove("active"), 180);
@@ -845,13 +932,26 @@ function registerPlayerMove(moveId) {
   updateHUD();
   setButtonsState();
 
-  const currentIndex = state.playerInput.length - 1;
-  const expectedMoveId = state.sequence[currentIndex];
-
   if (moveId !== expectedMoveId) {
+    if (activeButton) {
+      activeButton.classList.add("error");
+      setTimeout(() => activeButton.classList.remove("error"), 420);
+    }
+
     completeRoundFail(expectedMoveId, currentIndex);
     return;
   }
+
+  if (activeButton) {
+    activeButton.classList.add("correct");
+    setTimeout(() => activeButton.classList.remove("correct"), 300);
+  }
+
+  updateStatusBox(
+    "info",
+    "Estado de la ronda",
+    `Bien. Paso ${currentIndex + 1} de ${state.sequence.length} correcto. Sigue sin confiarte, que la memoria es teatrera.`
+  );
 
   if (state.playerInput.length === state.sequence.length) {
     completeRoundSuccess();
@@ -912,6 +1012,7 @@ function resetGame() {
 
   ui.bpmLabel.textContent = String(state.bpm);
   ui.tempoHint.textContent = `🎵 BPM: ${state.bpm}`;
+  updateSoundToggle();
 
   updateHUD();
   setButtonsState();
@@ -923,6 +1024,7 @@ function resetGame() {
 
 async function handleStartRound() {
   await resumeAudioIfNeeded();
+  playStartSound();
   prepareNewRound();
   playDemo();
 }
@@ -931,6 +1033,7 @@ async function handleReplayDemo() {
   if (!state.sequence.length) return;
 
   await resumeAudioIfNeeded();
+  playStartSound();
   state.playerInput = [];
   updateHUD();
   playDemo();
@@ -941,6 +1044,16 @@ function handleBpmInput(event) {
   state.bpm = newBpm;
   ui.bpmLabel.textContent = String(newBpm);
   ui.tempoHint.textContent = `🎵 BPM: ${newBpm}`;
+}
+
+async function handleSoundToggle() {
+  state.audioEnabled = !state.audioEnabled;
+  updateSoundToggle();
+
+  if (state.audioEnabled) {
+    await resumeAudioIfNeeded();
+    playStartSound();
+  }
 }
 
 function handleMoveButtonClick(event) {
@@ -963,6 +1076,7 @@ function bindEvents() {
   ui.replayBtn?.addEventListener("click", handleReplayDemo);
   ui.clearInputBtn?.addEventListener("click", clearAttempt);
   ui.resetBtn?.addEventListener("click", resetGame);
+  ui.soundToggle?.addEventListener("click", handleSoundToggle);
 
   ui.moveButtons.forEach((button) => {
     button.addEventListener("click", handleMoveButtonClick);
